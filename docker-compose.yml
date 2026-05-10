@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lumen
+      POSTGRES_PASSWORD: lumen
+      POSTGRES_DB: lumen
+    ports:
+      - "5432:5432"
+    volumes:
+      - lumen-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lumen"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: lumen
+      MINIO_ROOT_PASSWORD: lumenlumen
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - lumen-minio:/data
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://lumen:lumen@db:5432/lumen?schema=public
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: change-me-in-prod
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: lumen-lms-content
+      S3_ACCESS_KEY_ID: lumen
+      S3_SECRET_ACCESS_KEY: lumenlumen
+      ENCRYPTION_KEY: change-me-in-prod
+    ports:
+      - "3000:3000"
+
+volumes:
+  lumen-db:
+  lumen-minio:
