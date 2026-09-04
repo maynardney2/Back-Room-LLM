@@ -1,13 +1,23 @@
 "use client";
-import { Bell, Search, ChevronDown } from "lucide-react";
+import { Bell, Menu, Search, ChevronDown } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { ThemeToggle } from "./ThemeToggle";
+import { useMobileNav } from "./MobileNav";
 import { currentUser, adminUser } from "@/lib/mockData";
 
 export function Topbar({ variant = "employee" }: { variant?: "employee" | "admin" }) {
   const user = variant === "admin" ? adminUser : currentUser;
+  const { toggle } = useMobileNav();
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-ink-100 bg-white/80 px-4 backdrop-blur-md dark:border-ink-800 dark:bg-ink-950/80 lg:px-6">
+      <button
+        onClick={toggle}
+        aria-label="Open navigation"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-ink-600 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800 lg:hidden"
+      >
+        <Menu className="h-4 w-4" />
+      </button>
+
       <div className="relative flex-1 max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
         <input

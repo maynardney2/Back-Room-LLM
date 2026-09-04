@@ -86,6 +86,9 @@ Default seeded credentials (dev only):
 | admin@acme.com         | Welcome1!   | LD\_ADMIN |
 | alex.reyes@acme.com    | Welcome1!   | EMPLOYEE  |
 
+Set `DEMO_MODE=true` in `.env` to browse the seeded UI without signing in
+(middleware skips the auth check). Turn it off in every non-dev environment.
+
 ---
 
 ## Key URLs
@@ -101,7 +104,9 @@ Default seeded credentials (dev only):
 | Quiz                   | `/quiz/[id]`                    |
 | Certificates           | `/certificates`                 |
 | Learning paths         | `/learning-paths`               |
+| AI assistant           | `/assistant`                    |
 | Notifications          | `/notifications`                |
+| Public cert. verify    | `/verify/[serial]`              |
 | Admin overview         | `/admin`                        |
 | Users                  | `/admin/users`                  |
 | Courses                | `/admin/courses`                |
@@ -122,9 +127,11 @@ prisma/
   seed.ts               # Dev seed
 src/
   app/                  # Next.js App Router pages + REST API
-    api/                # /api/courses, /api/users, /api/uploads/sign, …
-    admin/              # Admin console (RBAC-guarded)
-    courses/, learn/, quiz/, certificates/, learning-paths/, notifications/
+    api/                # /api/courses, /api/users, /api/uploads/sign,
+                        # /api/auth/[...nextauth], /api/assistant, …
+    admin/              # Admin console (RBAC-guarded via middleware)
+    courses/, learn/, quiz/, certificates/, learning-paths/,
+    notifications/, assistant/, verify/[serial]/
   components/
     ui/                 # Button, Card, Badge, Avatar, Input, Logo, …
     layout/             # Sidebar, Topbar, AppShell, ThemeToggle

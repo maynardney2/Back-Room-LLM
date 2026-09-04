@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Mail, Lock } from "lucide-react";
+import { Suspense } from "react";
+import { Mail, Lock } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { LoginForm } from "@/components/auth/LoginForm";
 
 export default function LoginPage() {
   return (
@@ -52,68 +53,59 @@ export default function LoginPage() {
               Sign in with your work account to continue learning.
             </p>
 
-            <Link
-              href="/dashboard"
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm font-medium text-ink-800 hover:bg-ink-50 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100 dark:hover:bg-ink-800"
-            >
-              <svg viewBox="0 0 23 23" className="h-4 w-4">
-                <path fill="#f25022" d="M1 1h10v10H1z" />
-                <path fill="#00a4ef" d="M1 12h10v10H1z" />
-                <path fill="#7fba00" d="M12 1h10v10H12z" />
-                <path fill="#ffb900" d="M12 12h10v10H12z" />
-              </svg>
-              Continue with Microsoft 365
-            </Link>
-
-            <div className="my-6 flex items-center gap-3 text-xs uppercase text-ink-400">
-              <span className="h-px flex-1 bg-ink-200 dark:bg-ink-800" />
-              or sign in with email
-              <span className="h-px flex-1 bg-ink-200 dark:bg-ink-800" />
-            </div>
-
-            <form action="/dashboard" className="space-y-4">
-              <label className="block">
-                <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-ink-300">
-                  Work email
-                </span>
-                <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-                  <Input
-                    type="email"
-                    required
-                    placeholder="you@company.com"
-                    className="pl-9"
-                  />
-                </div>
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-ink-300">
-                  Password
-                </span>
-                <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-                  <Input type="password" required placeholder="••••••••" className="pl-9" />
-                </div>
-              </label>
-
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 text-ink-600 dark:text-ink-300">
-                  <input type="checkbox" className="h-4 w-4 rounded border-ink-300 text-brand-500 focus:ring-brand-500" />
-                  Keep me signed in
-                </label>
-                <Link href="#" className="font-medium text-brand-600 hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-
-              <Button type="submit" className="w-full" size="lg">
-                Sign in <ArrowRight className="h-4 w-4" />
-              </Button>
-            </form>
+            <Suspense fallback={null}>
+              <LoginForm
+                emailField={
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-ink-300">
+                      Work email
+                    </span>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                      <Input
+                        type="email"
+                        name="email"
+                        required
+                        placeholder="admin@acme.com"
+                        className="pl-9"
+                      />
+                    </div>
+                  </label>
+                }
+                passwordField={
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-ink-300">
+                      Password
+                    </span>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                      <Input
+                        type="password"
+                        name="password"
+                        required
+                        placeholder="Welcome1!"
+                        className="pl-9"
+                      />
+                    </div>
+                  </label>
+                }
+              />
+            </Suspense>
 
             <p className="mt-8 text-center text-xs text-ink-500">
               Protected by ISO 27001-aligned controls. Sessions time out after
               30 minutes of inactivity.
+            </p>
+            <p className="mt-2 text-center text-xs text-ink-400">
+              Try the demo:{" "}
+              <Link href="/dashboard" className="font-medium text-brand-600 hover:underline">
+                skip to employee dashboard
+              </Link>{" "}
+              or{" "}
+              <Link href="/admin" className="font-medium text-brand-600 hover:underline">
+                admin console
+              </Link>
+              .
             </p>
           </div>
         </div>

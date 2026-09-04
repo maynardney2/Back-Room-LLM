@@ -1,20 +1,5 @@
-// Stub auth helper. In production, swap this for NextAuth.js with the
-// MicrosoftEntraID provider, JWT session strategy, and a Prisma adapter.
-//
-// Pseudo-code for production wiring (see docs/ARCHITECTURE.md):
-//
-//   import NextAuth from "next-auth";
-//   import AzureADProvider from "next-auth/providers/azure-ad";
-//   import { PrismaAdapter } from "@auth/prisma-adapter";
-//   import { prisma } from "./db";
-//
-//   export const authOptions = {
-//     adapter: PrismaAdapter(prisma),
-//     providers: [AzureADProvider({ ...env })],
-//     session: { strategy: "jwt", maxAge: 60 * 30 },
-//     callbacks: { ... role/department claims ... },
-//   };
-
+import { getServerSession } from "next-auth";
+import { authOptions } from "./authOptions";
 import type { Role } from "./types";
 
 export interface SessionUser {
@@ -24,14 +9,44 @@ export interface SessionUser {
   departmentId?: string | null;
 }
 
-export async function requireSession(): Promise<SessionUser> {
-  // Replace with NextAuth getServerSession
+// Returns the current session user or null. Callers that need to enforce
+// authentication should use `requireSession()`, which returns 401 semantics
+// by throwing.
+export async function getSessionUser(): Promise<SessionUser | null> {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    // Dev fallback for /api calls made without a signed-in session (e.g. the
+    // static seed pages that ship with the demo). Do NOT return this in
+    // production.
+    if (process.env.NODE_ENV !== "production") {
+      return {
+        id: "u_001",
+        email: "alex.reyes@acme.com",
+        role: "EMPLOYEE",
+        departmentId: "d_it",
+      };
+    }
+    return null;
+  }
+  const u = session.user as { id?: string; email?: string; role?: Role };
   return {
-    id: "u_001",
-    email: "alex.reyes@acme.com",
-    role: "EMPLOYEE",
-    departmentId: "d_it",
+    id: u.id ?? "u_unknown",
+    email: u.email ?? "",
+    role: (u.role as Role) ?? "EMPLOYEE",
   };
+}
+
+export class UnauthenticatedError extends Error {
+  constructor() {
+    super("Unauthenticated");
+    this.name = "UnauthenticatedError";
+  }
+}
+
+export async function requireSession(): Promise<SessionUser> {
+  const u = await getSessionUser();
+  if (!u) throw new UnauthenticatedError();
+  return u;
 }
 
 const PERMS: Record<Role, string[]> = {
@@ -48,6 +63,8 @@ export function can(role: Role, perm: string) {
   const set = PERMS[role] ?? [];
   if (set.includes("*")) return true;
   if (set.includes(perm)) return true;
-  // wildcard prefixes: e.g. "course.*" matches "course.read"
   return set.some((p) => p.endsWith(".*") && perm.startsWith(p.slice(0, -1)));
 }
+
+// Route access rules for the middleware live in ./routeRoles (Edge-safe).
+export { ROUTE_ROLES } from "./routeRoles";
